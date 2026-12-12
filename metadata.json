@@ -1,0 +1,6 @@
+{
+  "name": "SnagPro",
+  "description": "HVAC Equipment Inspection Report mobile-first offline application with pure-JS PDF export and backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

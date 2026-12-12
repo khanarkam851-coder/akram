@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HVAC Inspector">
+<meta name="theme-color" content="#090d16">
+<title>HVAC Equipment Inspection Report</title>
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --surface: #ffffff;
+    --surface-alt: #f9fafb;
+    --ink: #090d16;
+    --ink-muted: #4b5563;
+    --ink-light: #9ca3af;
+    --border: #d1d5db;
+    --border-soft: #e5e7eb;
+    --brand: #2563eb;
+    --brand-dark: #1d4ed8;
+    --amber: #f59e0b;
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --radius-xl: 18px;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --shadow: 0 2px 10px rgba(9, 13, 22, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+    padding-bottom: 104px;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    font-size: 16px;
+  }
+
+  button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, opacity 0.15s ease, background-color 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #090d16;
+    color: #ffffff;
+    padding: 10px 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  }
+
+  .topbar-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .logo-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .logo-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: #34d399;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill-btn {
+    background: #161e2e;
+    color: #f9fafb;
+    border: 1px solid #28354d;
+    padding: 8px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 36px;
+  }
+
+  .pill-btn:hover {
+    background: #1f2a40;
+  }
+
+  .count-tag {
+    background: var(--brand);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  /* Layout */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .panel-head {
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  .panel-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Form controls */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+
+  .input {
+    width: 100%;
+    padding: 11px 13px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .input:focus {
+    background: #ffffff;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 540px) {
+    .row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-top: 2px;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    color: #374151;
+  }
+
+  .chip.active {
+    background: #dbeafe;
+    border-color: var(--brand);
+    color: #1e40af;
+  }
+
+  /* Nameplate Upload */
+  .upload-box {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .upload-box:hover {
+    border-color: var(--brand);
+    background: #eff6ff;
+  }
+
+  .np-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #090d16;
+  }
+
+  .np-card img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    display: block;
+    background: #030712;
+  }
+
+  .np-bar {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #34d399;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Snag Cards */
+  .snag-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .snag-head {
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .snag-tag {
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 7px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: #ffffff;
+    color: var(--ink-muted);
+  }
+
+  .icon-btn.danger:hover {
+    background: var(--rose-bg);
+    color: var(--rose);
+    border-color: #fecdd3;
+  }
+
+  .snag-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .textarea {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 12px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+  }
+
+  .textarea:focus {
+    background: #ffffff;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  @media (min-width: 540px) {
+    .photo-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #090d16;
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb-del {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(9, 13, 22, 0.85);
+    color: #ffffff;
+  }
+
+  .add-photo-btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: var(--radius-md);
+    border: 1.5px dashed #9ca3af;
+    background: var(--surface-alt);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .add-snag-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--radius-xl);
+    background: #ffffff;
+    border: 2px dashed var(--brand);
+    color: var(--brand-dark);
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  /* Bottom Bar */
+  .dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: rgba(9, 13, 22, 0.96);
+    backdrop-filter: blur(10px);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid #1f2937;
+  }
+
+  .dock-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 8px;
+  }
+
+  .dock-btn {
+    padding: 12px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .dock-dark {
+    background: #1f2937;
+    color: #ffffff;
+  }
+
+  .dock-drive {
+    background: #065f46;
+    color: #a7f3d0;
+  }
+
+  .dock-primary {
+    background: var(--brand);
+    color: #ffffff;
+  }
+
+  /* Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(3, 7, 18, 0.82);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .overlay.full {
+    padding: 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dialog {
+    background: #ffffff;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dialog-head {
+    background: #090d16;
+    color: #ffffff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dialog-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .saved-row {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-alt);
+  }
+
+  .saved-row.active {
+    border-color: var(--brand);
+    background: #eff6ff;
+  }
+
+  .mini-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Preview A4 */
+  .sheet-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    background: #1e293b;
+  }
+
+  .sheet {
+    max-width: 780px;
+    min-height: 980px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 24px 20px;
+    color: #090d16;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sheet-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2.5px solid #090d16;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    gap: 10px;
+  }
+
+  .sheet-meta {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+
+  @media (min-width: 580px) {
+    .sheet-meta {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+
+  .meta-line {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    padding: 6px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+  }
+
+  .meta-line:last-child {
+    border-bottom: none;
+  }
+
+  .np-frame {
+    height: 145px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .np-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .pdf-snag {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .pdf-photos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .pdf-photo-cell {
+    width: 100%;
+    height: 185px;
+    border: 1px solid #1f2937;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .pdf-photo-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 90;
+    background: #090d16;
+    color: #ffffff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    max-width: 92vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo-wrap">
+        <div class="logo-badge">SP</div>
+        <div>
+          <div class="logo-title">SnagPro</div>
+          <div class="logo-sub">
+            <span class="live-dot"></span>
+            <span id="saveStateLabel">Saved on iPhone</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="driveSyncBtn" class="pill-btn" style="background:#064e3b;border-color:#10b981;color:#a7f3d0;" onclick="openDriveAutoModal()">Drive Sync</button>
+        <button type="button" class="pill-btn" onclick="openSavedModal()">
+          <span>Reports</span>
+          <span id="reportCountBadge" class="count-tag">0</span>
+        </button>
+        <button type="button" class="pill-btn" style="background:#2563eb;border-color:#3b82f6;" onclick="startNewReport()">+ New</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ONE-TAP DRIVE BACKUP REMINDER BANNER -->
+  <div id="iosDriveSyncBanner" class="hidden" style="background:#064e3b;color:#ecfdf5;border-bottom:1px solid #10b981;padding:8px 14px;">
+    <div style="max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <span id="iosDriveBannerText" style="font-size:12px;font-weight:700;">New changes ready to back up to Google Drive</span>
+      <button type="button" class="mini-btn" style="background:#10b981;color:#022c22;font-weight:800;white-space:nowrap;" onclick="triggerManualOrShareBackup()">
+        Upload to Drive
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN FORM -->
+  <main class="main">
+    <!-- SECTION 1 -->
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">01 • Equipment &amp; Site Info</span>
+        <span style="font-size:11px;font-weight:700;color:#059669;">Auto-Saved</span>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label class="label" for="siteInput">Site Name</label>
+          <input id="siteInput" class="input" type="text" placeholder="e.g. Marina Tower / Substation A" oninput="setField('siteName', this.value)">
+        </div>
+
+        <div class="field">
+          <label class="label" for="unitTypeInput">Unit Type</label>
+          <input id="unitTypeInput" class="input" type="text" placeholder="Select preset or type equipment..." oninput="setField('unitType', this.value)">
+          <div id="presetChips" class="chips">
+            <button type="button" class="chip" onclick="selectPreset('Chiller')">Chiller</button>
+            <button type="button" class="chip" onclick="selectPreset('Primary Pump')">Primary Pump</button>
+            <button type="button" class="chip" onclick="selectPreset('Secondary Pump')">Secondary Pump</button>
+            <button type="button" class="chip" onclick="selectPreset('Dosing Pump')">Dosing Pump</button>
+            <button type="button" class="chip" onclick="selectPreset('DX Unit')">DX Unit</button>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="label" for="unitNoInput">Unit No.</label>
+            <input id="unitNoInput" class="input" type="text" placeholder="Select 1-8 or type unit no..." oninput="setField('unitNo', this.value)">
+            <div id="unitNoChips" class="chips">
+              <button type="button" class="chip" onclick="selectUnitNo('1')">1</button>
+              <button type="button" class="chip" onclick="selectUnitNo('2')">2</button>
+              <button type="button" class="chip" onclick="selectUnitNo('3')">3</button>
+              <button type="button" class="chip" onclick="selectUnitNo('4')">4</button>
+              <button type="button" class="chip" onclick="selectUnitNo('5')">5</button>
+              <button type="button" class="chip" onclick="selectUnitNo('6')">6</button>
+              <button type="button" class="chip" onclick="selectUnitNo('7')">7</button>
+              <button type="button" class="chip" onclick="selectUnitNo('8')">8</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="dateInput">Inspection Date</label>
+            <input id="dateInput" class="input" type="date" oninput="setField('inspectionDate', this.value)">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="inspectorInput">Technician</label>
+          <input id="inspectorInput" class="input" type="text" value="Mohd Akram" placeholder="Mohd Akram" oninput="setField('inspectorName', this.value)">
+        </div>
+
+        <div class="field">
+          <label class="label">Nameplate Picture</label>
+          <input id="npFileInput" type="file" accept="image/*" class="hidden" onchange="onNameplateSelected(event)">
+          <div id="npEmpty" class="upload-box" onclick="document.getElementById('npFileInput').click()">
+            <div style="font-size:14px;font-weight:800;color:#090d16;">Tap to Take or Choose Nameplate Photo</div>
+            <div style="font-size:12px;color:#6b7280;margin-top:3px;">Supports iPhone Camera &amp; Photo Library</div>
+          </div>
+          <div id="npFilled" class="np-card hidden">
+            <img id="npImg" src="" alt="Nameplate">
+            <div class="np-bar">
+              <span>✓ Nameplate Attached</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="mini-btn" style="background:#1f2937;color:#fff;" onclick="document.getElementById('npFileInput').click()">Replace</button>
+                <button type="button" class="mini-btn" style="background:#4c0519;color:#fda4af;" onclick="clearNameplate()">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PARAMETER & ALARM HISTORY PICTURES -->
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">02 • Parameter &amp; Alarm History</span>
+        <span style="font-size:11px;font-weight:700;color:#6b7280;">Optional Pictures</span>
+      </div>
+      <div class="panel-body">
+        <div id="paramHistoryGrid" class="photo-grid hidden"></div>
+        <input id="paramHistoryFileInput" type="file" accept="image/*" multiple class="hidden" onchange="onParamHistoryPhotos(event)">
+        <button type="button" class="add-photo-btn" onclick="document.getElementById('paramHistoryFileInput').click()">
+          + Add Parameter &amp; Alarm History Photos (Camera / Gallery)
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 3: OBSERVATIONS -->
+    <section>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px 10px;">
+        <span class="panel-title">03 • Observations</span>
+        <span id="snagCountLabel" style="font-size:12px;font-weight:700;color:#4b5563;">1 Item</span>
+      </div>
+
+      <div id="snagContainer" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+      <button type="button" class="add-snag-btn" style="margin-top:14px;" onclick="addSnag()">
+        + Add Observation
+      </button>
+    </section>
+
+    <!-- SECTION 4: PARTS REQUIRED FOR REPAIR -->
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">04 • Parts Required for Repair</span>
+        <span style="font-size:11px;font-weight:700;color:#6b7280;">Optional</span>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label class="label" for="partsRequiredInput">List Required Parts Below</label>
+          <textarea id="partsRequiredInput" class="textarea" style="min-height:96px;" placeholder="Type parts required here (e.g.&#10;For observation 1 HP switch&#10;For observation 2 cooler switch)" oninput="setField('partsRequiredText', this.value)"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY BOTTOM DOCK -->
+  <div class="dock">
+    <div class="dock-inner">
+      <button type="button" class="dock-btn dock-dark" onclick="addSnag()">+ Observation</button>
+      <button type="button" class="dock-btn dock-drive" onclick="sharePdfToDriveOrFiles()">Google Drive</button>
+      <button type="button" class="dock-btn dock-primary" onclick="openPreview()">Preview PDF</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: PDF PREVIEW
+       ===================================================================== -->
+  <div id="previewModal" class="overlay full hidden">
+    <div class="dialog-head">
+      <div style="min-width:0;">
+        <div style="font-size:14px;font-weight:800;">PDF Preview</div>
+        <div id="previewFileName" style="font-size:11px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Report.pdf</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="pill-btn" style="background:#059669;border-color:#10b981;" onclick="sharePdfToDriveOrFiles()">Save / Drive</button>
+        <button type="button" class="pill-btn" onclick="closePreview()">Close</button>
+      </div>
+    </div>
+
+    <div class="sheet-scroll">
+      <div class="sheet">
+        <div style="flex:1;">
+          <div class="sheet-top">
+            <div>
+              <div style="font-size:10px;font-weight:800;color:#2563eb;letter-spacing:0.06em;">EQUIPMENT INSPECTION REPORT</div>
+              <div id="pvHeadline" style="font-size:20px;font-weight:800;margin-top:2px;">Site — Unit</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;font-weight:700;color:#4b5563;">Date: <span id="pvDate">—</span></div>
+            </div>
+          </div>
+
+          <div class="sheet-meta">
+            <div>
+              <div class="meta-line"><strong style="color:#6b7280;font-size:11px;">SITE NAME:</strong><span id="pvSite" style="font-weight:700;">—</span></div>
+              <div class="meta-line"><strong style="color:#6b7280;font-size:11px;">UNIT TYPE:</strong><span id="pvType" style="font-weight:700;">—</span></div>
+              <div class="meta-line"><strong style="color:#6b7280;font-size:11px;">UNIT:</strong><span id="pvUnitNo" style="font-weight:700;">—</span></div>
+          <div class="meta-line"><strong style="color:#6b7280;font-size:11px;">TECHNICIAN:</strong><span id="pvInspector" style="font-weight:700;">Mohd Akram</span></div>
+          <div class="meta-line"><strong style="color:#6b7280;font-size:11px;">TOTAL OBSERVATIONS:</strong><span id="pvTotal" style="font-weight:800;color:#2563eb;">0</span></div>
+        </div>
+        <div>
+              <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:5px;">UNIT NAMEPLATE</div>
+              <div id="pvNpBox" class="np-frame"></div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.05em;border-bottom:1.5px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">
+            SCOPE OF WORK
+          </div>
+          <div id="pvScope" style="border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;background:#f8fafc;margin-bottom:18px;font-size:13.5px;line-height:1.55;"></div>
+
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.05em;border-bottom:1.5px solid #cbd5e1;padding-bottom:6px;margin-bottom:12px;">
+            PAGE 2+ • RECORDED OBSERVATIONS &amp; PHOTOGRAPHIC EVIDENCE
+          </div>
+          <div id="pvSnags"></div>
+
+          <!-- Parameter & Alarm History Pictures -->
+          <div id="pvParamHistorySection" class="hidden" style="margin-top:20px;">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.05em;border-bottom:1.5px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">
+              PARAMETER &amp; ALARM HISTORY
+            </div>
+            <div id="pvParamHistoryPhotos" class="pdf-photos"></div>
+          </div>
+
+          <!-- Parts Required for Repair -->
+          <div id="pvPartsSection" class="hidden" style="margin-top:20px;">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.05em;border-bottom:1.5px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">
+              PARTS REQUIRED FOR REPAIR
+            </div>
+            <div id="pvPartsText" style="font-size:13px;color:#090d16;line-height:1.6;white-space:pre-wrap;"></div>
+          </div>
+        </div>
+
+        <!-- Last Page Contact Note -->
+        <div style="margin-top:28px;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;background:#f8fafc;font-size:12.5px;color:#090d16;line-height:1.5;">
+          If you have any questions or require further clarification regarding this report, please feel free to contact <strong>Mohd Akram</strong> at <strong>+971 58 847 7188</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED REPORTS MODAL -->
+  <div id="savedModal" class="overlay hidden" onclick="if(event.target===this) closeSavedModal()">
+    <div class="dialog">
+      <div class="dialog-head">
+        <span style="font-size:15px;font-weight:800;">Saved Reports on Device</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="pill-btn" style="background:#065f46;border-color:#10b981;color:#a7f3d0;" onclick="exportBackupFile()">Backup</button>
+          <button type="button" class="pill-btn" onclick="document.getElementById('importBackupInput').click()">Restore</button>
+          <button type="button" class="pill-btn" onclick="closeSavedModal()">Close</button>
+        </div>
+      </div>
+      <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" onchange="importBackupFile(event)">
+      <div id="savedList" class="dialog-body"></div>
+    </div>
+  </div>
+
+  <!-- AUTOMATIC GOOGLE DRIVE / FILES FOLDER BACKUP MODAL -->
+  <div id="driveAutoModal" class="overlay hidden" onclick="if(event.target===this) closeDriveAutoModal()">
+    <div class="dialog" style="max-width:440px;">
+      <div class="dialog-head">
+        <span style="font-size:15px;font-weight:800;">Auto-Backup to Google Drive</span>
+        <button type="button" class="pill-btn" onclick="closeDriveAutoModal()">Done</button>
+      </div>
+      <div class="dialog-body" style="font-size:13px;color:#374151;line-height:1.5;">
+        <div id="driveStatusCard" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;">
+          <div style="font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase;">Auto-Backup Status</div>
+          <div id="driveStatusTitle" style="font-size:14px;font-weight:800;color:#090d16;margin-top:2px;">Not linked yet</div>
+          <div id="driveStatusSub" style="font-size:12px;color:#4b5563;margin-top:3px;">
+            Choose a folder in your iPhone Files → Google Drive once, and SnagPro will automatically update your backup file every time you edit a report.
+          </div>
+        </div>
+
+        <button type="button" id="btnPickDriveFolder" class="dock-btn dock-drive" style="width:100%;padding:13px;" onclick="selectDriveBackupDestination()">
+          Select Google Drive Folder / File
+        </button>
+
+        <button type="button" id="btnRunDriveBackupNow" class="dock-btn dock-primary" style="width:100%;padding:12px;" onclick="triggerManualOrShareBackup()">
+          Send Backup to Drive Now
+        </button>
+
+        <button type="button" id="btnUnlinkDrive" class="pill-btn hidden" style="width:100%;justify-content:center;color:#be123c;border-color:#fecdd3;background:#fff1f2;" onclick="unlinkDriveBackup()">
+          Disconnect Auto-Backup
+        </button>
+
+        <button type="button" class="pill-btn" style="width:100%;justify-content:center;margin-top:2px;" onclick="downloadAppHtml()">
+          Save Standalone App File (.html)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =========================================================================
+       STORAGE ENGINE (IndexedDB + synchronous localStorage fallback for iOS)
+       ========================================================================= */
+    const DB_NAME = 'SnagPro_iOS_DB';
+    const STORE = 'reports';
+    const STORE_HANDLES = 'handles';
+    const LS_KEY = 'snagpro_ios_reports_v1';
+    const LS_ACTIVE = 'snagpro_ios_active_id_v1';
+    const LS_DRIVE_CFG = 'snagpro_drive_autobackup_v1';
+    const DEFAULT_TECHNICIAN = 'Mohd Akram';
+
+    let db = null;
+    let reports = [];
+    let current = null;
+    let saveTimer = null;
+    let driveSyncTimer = null;
+    let autoBackupFileHandle = null;
+    let autoBackupDirHandle = null;
+    let driveConfig = { enabled: false, targetName: '', lastSyncedAt: 0 };
+
+    function uid() {
+      return 'rep_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function todayDate() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    function formatDateDDMMYYYY(dateStr) {
+      if (!dateStr) return '—';
+      const clean = String(dateStr).trim();
+      const isoMatch = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        return `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
+      }
+      return clean;
+    }
+
+    function blankReport() {
+      return {
+        id: uid(),
+        siteName: '',
+        unitType: '',
+        unitNo: '',
+        inspectorName: DEFAULT_TECHNICIAN,
+        inspectionDate: todayDate(),
+        nameplateImage: '',
+        parameterHistoryPhotos: [],
+        partsRequiredText: '',
+        snags: [{ id: 's_' + Date.now().toString(36), description: '', photos: [] }],
+        updatedAt: Date.now()
+      };
+    }
+
+    function initDb() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(DB_NAME, 2);
+          req.onupgradeneeded = (e) => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains(STORE)) {
+              d.createObjectStore(STORE, { keyPath: 'id' });
+            }
+            if (!d.objectStoreNames.contains(STORE_HANDLES)) {
+              d.createObjectStore(STORE_HANDLES, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function writeHandle(key, handle) {
+      return new Promise((resolve) => {
+        if (!db || !db.objectStoreNames.contains(STORE_HANDLES)) return resolve(false);
+        try {
+          const tx = db.transaction(STORE_HANDLES, 'readwrite');
+          tx.objectStore(STORE_HANDLES).put({ key, handle });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    function readHandle(key) {
+      return new Promise((resolve) => {
+        if (!db || !db.objectStoreNames.contains(STORE_HANDLES)) return resolve(null);
+        try {
+          const tx = db.transaction(STORE_HANDLES, 'readonly');
+          const req = tx.objectStore(STORE_HANDLES).get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.handle : null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function writeDb(item) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        try {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(item);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    function removeDb(id) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        try {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    function readAllDb() {
+      return new Promise((resolve) => {
+        if (!db) return resolve([]);
+        try {
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (e) {
+          resolve([]);
+        }
+      });
+    }
+
+    async function saveNow() {
+      if (!(current.inspectorName || '').trim()) {
+        current.inspectorName = DEFAULT_TECHNICIAN;
+      }
+      current.updatedAt = Date.now();
+      const lbl = document.getElementById('saveStateLabel');
+      if (lbl) lbl.textContent = 'Saving...';
+
+      const snap = JSON.parse(JSON.stringify(current));
+      const idx = reports.findIndex((r) => r.id === snap.id);
+      if (idx >= 0) reports[idx] = snap;
+      else reports.unshift(snap);
+      reports.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      if (db) await writeDb(snap);
+
+      try {
+        localStorage.setItem(LS_ACTIVE, snap.id);
+        localStorage.setItem(LS_KEY, JSON.stringify(reports));
+      } catch (e) {
+        try {
+          const lightReports = reports.map((r) => ({
+            ...r,
+            nameplateImage: '',
+            parameterHistoryPhotos: [],
+            snags: (r.snags || []).map((s) => ({ ...s, photos: [] }))
+          }));
+          localStorage.setItem(LS_KEY, JSON.stringify(lightReports));
+        } catch (e2) {}
+      }
+
+      document.getElementById('reportCountBadge').textContent = String(reports.length);
+      if (lbl) lbl.textContent = 'Saved automatically';
+      scheduleDriveAutoBackup();
+    }
+
+    function queueSave() {
+      const lbl = document.getElementById('saveStateLabel');
+      if (lbl) lbl.textContent = 'Saving...';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveNow(), 150);
+    }
+
+    /* =========================================================================
+       AUTOMATIC GOOGLE DRIVE / FILES FOLDER BACKUP ENGINE
+       ========================================================================= */
+    function saveDriveConfig() {
+      try {
+        localStorage.setItem(LS_DRIVE_CFG, JSON.stringify(driveConfig));
+      } catch (e) {}
+      updateDriveUiState();
+    }
+
+    function updateDriveUiState() {
+      const topBtn = document.getElementById('driveSyncBtn');
+      const titleEl = document.getElementById('driveStatusTitle');
+      const subEl = document.getElementById('driveStatusSub');
+      const unlinkBtn = document.getElementById('btnUnlinkDrive');
+
+      if (driveConfig.enabled && driveConfig.targetName) {
+        if (topBtn) topBtn.textContent = 'Drive ✓';
+        if (titleEl) titleEl.textContent = `Linked: ${driveConfig.targetName}`;
+        const timeStr = driveConfig.lastSyncedAt
+          ? new Date(driveConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : 'Ready';
+        if (subEl) subEl.textContent = `Auto-backup active (${reports.length} reports) • Last synced: ${timeStr}`;
+        if (unlinkBtn) unlinkBtn.classList.remove('hidden');
+      } else {
+        if (topBtn) topBtn.textContent = 'Drive Sync';
+        if (titleEl) titleEl.textContent = 'Not linked yet';
+        if (subEl) subEl.textContent = 'Choose a folder in your Google Drive once, and SnagPro will automatically update your backup file every time you edit a report.';
+        if (unlinkBtn) unlinkBtn.classList.add('hidden');
+      }
+    }
+
+    function openDriveAutoModal() {
+      updateDriveUiState();
+      document.getElementById('driveAutoModal').classList.remove('hidden');
+    }
+
+    function closeDriveAutoModal() {
+      document.getElementById('driveAutoModal').classList.add('hidden');
+    }
+
+    function buildBackupJsonString() {
+      return JSON.stringify({
+        app: 'SnagPro',
+        exportedAt: Date.now(),
+        totalReports: reports.length,
+        reports
+      }, null, 2);
+    }
+
+    async function writeBackupToLinkedHandle(silent = true) {
+      const jsonStr = buildBackupJsonString();
+      try {
+        if (autoBackupDirHandle) {
+          if (autoBackupDirHandle.queryPermission) {
+            let perm = await autoBackupDirHandle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted' && !silent && autoBackupDirHandle.requestPermission) {
+              perm = await autoBackupDirHandle.requestPermission({ mode: 'readwrite' });
+            }
+            if (perm !== 'granted') return false;
+          }
+          const fileHandle = await autoBackupDirHandle.getFileHandle('SnagPro_AutoBackup.json', { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          driveConfig.lastSyncedAt = Date.now();
+          saveDriveConfig();
+          const lbl = document.getElementById('saveStateLabel');
+          if (lbl) lbl.textContent = `Backed up to ${driveConfig.targetName}`;
+          return true;
+        }
+
+        if (autoBackupFileHandle) {
+          if (autoBackupFileHandle.queryPermission) {
+            let perm = await autoBackupFileHandle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted' && !silent && autoBackupFileHandle.requestPermission) {
+              perm = await autoBackupFileHandle.requestPermission({ mode: 'readwrite' });
+            }
+            if (perm !== 'granted') return false;
+          }
+          const writable = await autoBackupFileHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          driveConfig.lastSyncedAt = Date.now();
+          saveDriveConfig();
+          const lbl = document.getElementById('saveStateLabel');
+          if (lbl) lbl.textContent = `Backed up to ${driveConfig.targetName}`;
+          return true;
+        }
+      } catch (err) {
+        return false;
+      }
+      return false;
+    }
+
+    function scheduleDriveAutoBackup() {
+      if (!driveConfig.enabled) return;
+      if (!autoBackupDirHandle && !autoBackupFileHandle) {
+        const banner = document.getElementById('iosDriveSyncBanner');
+        const txt = document.getElementById('iosDriveBannerText');
+        if (banner && txt) {
+          txt.textContent = `Unsynced changes • Tap to save backup to ${driveConfig.targetName || 'Google Drive'}`;
+          banner.classList.remove('hidden');
+        }
+        return;
+      }
+      clearTimeout(driveSyncTimer);
+      driveSyncTimer = setTimeout(() => {
+        writeBackupToLinkedHandle(true);
+      }, 900);
+    }
+
+    async function selectDriveBackupDestination() {
+      await saveNow();
+      if (window.showDirectoryPicker) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          autoBackupDirHandle = dirHandle;
+          autoBackupFileHandle = null;
+          await writeHandle('dirHandle', dirHandle);
+          driveConfig = {
+            enabled: true,
+            targetName: `${dirHandle.name} / SnagPro_AutoBackup.json`,
+            lastSyncedAt: Date.now()
+          };
+          saveDriveConfig();
+          await writeBackupToLinkedHandle(false);
+          toast(`Auto-backup linked to "${dirHandle.name}"`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      if (window.showSaveFilePicker) {
+        try {
+          const fileHandle = await window.showSaveFilePicker({
+            suggestedName: 'SnagPro_AutoBackup.json',
+            types: [{ description: 'SnagPro Backup File', accept: { 'application/json': ['.json'] } }]
+          });
+          autoBackupFileHandle = fileHandle;
+          autoBackupDirHandle = null;
+          await writeHandle('fileHandle', fileHandle);
+          driveConfig = {
+            enabled: true,
+            targetName: fileHandle.name || 'SnagPro_AutoBackup.json',
+            lastSyncedAt: Date.now()
+          };
+          saveDriveConfig();
+          await writeBackupToLinkedHandle(false);
+          toast(`Auto-backup linked to ${driveConfig.targetName}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      await triggerManualOrShareBackup();
+    }
+
+    async function triggerManualOrShareBackup() {
+      await saveNow();
+      if (autoBackupDirHandle || autoBackupFileHandle) {
+        const ok = await writeBackupToLinkedHandle(false);
+        if (ok) {
+          toast(`Synced backup to ${driveConfig.targetName}`);
+          return;
+        }
+      }
+
+      try {
+        const jsonStr = buildBackupJsonString();
+        const fname = 'SnagPro_AutoBackup.json';
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const file = new File([blob], fname, { type: 'application/json' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'SnagPro Google Drive Backup'
+          });
+          driveConfig = {
+            enabled: true,
+            targetName: 'Google Drive (SnagPro_AutoBackup.json)',
+            lastSyncedAt: Date.now()
+          };
+          saveDriveConfig();
+          const banner = document.getElementById('iosDriveSyncBanner');
+          if (banner) banner.classList.add('hidden');
+          toast('Sent backup to Google Drive');
+          return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        toast(`Downloaded ${fname}`);
+      } catch (err) {
+        if (!err || err.name !== 'AbortError') {
+          toast('Could not share backup file');
+        }
+      }
+    }
+
+    async function unlinkDriveBackup() {
+      autoBackupDirHandle = null;
+      autoBackupFileHandle = null;
+      driveConfig = { enabled: false, targetName: '', lastSyncedAt: 0 };
+      saveDriveConfig();
+      toast('Disconnected Drive auto-backup');
+    }
+
+    async function boot() {
+      if (navigator.storage && navigator.storage.persist) {
+        try { await navigator.storage.persist(); } catch (e) {}
+      }
+      db = await initDb();
+      try {
+        const rawCfg = localStorage.getItem(LS_DRIVE_CFG);
+        if (rawCfg) driveConfig = JSON.parse(rawCfg) || driveConfig;
+        autoBackupDirHandle = await readHandle('dirHandle');
+        autoBackupFileHandle = await readHandle('fileHandle');
+      } catch (e) {}
+      updateDriveUiState();
+      let list = await readAllDb();
+      let activeId = null;
+      try {
+        activeId = localStorage.getItem(LS_ACTIVE);
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const lsList = JSON.parse(raw) || [];
+          if (!list || list.length === 0) {
+            list = lsList;
+          } else {
+            for (const item of lsList) {
+              const foundIdx = list.findIndex((r) => r.id === item.id);
+              if (foundIdx === -1) list.push(item);
+              else if ((item.updatedAt || 0) > (list[foundIdx].updatedAt || 0)) {
+                const dbPhotosMap = new Map((list[foundIdx].snags || []).map((s) => [s.id, s.photos || []]));
+                const mergedSnags = (item.snags || []).map((s) => ({
+                  ...s,
+                  photos: (s.photos && s.photos.length) ? s.photos : (dbPhotosMap.get(s.id) || [])
+                }));
+                list[foundIdx] = {
+                  ...item,
+                  nameplateImage: item.nameplateImage || list[foundIdx].nameplateImage || '',
+                  parameterHistoryPhotos: (item.parameterHistoryPhotos && item.parameterHistoryPhotos.length)
+                    ? item.parameterHistoryPhotos
+                    : (list[foundIdx].parameterHistoryPhotos || []),
+                  snags: mergedSnags
+                };
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      reports = (list || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (reports.length > 0) {
+        const match = reports.find((r) => r.id === activeId) || reports[0];
+        current = JSON.parse(JSON.stringify(match));
+        if (!(current.inspectorName || '').trim()) {
+          current.inspectorName = DEFAULT_TECHNICIAN;
+        }
+      } else {
+        current = blankReport();
+        await saveNow();
+      }
+
+      syncFormUI();
+      document.getElementById('reportCountBadge').textContent = String(reports.length);
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveNow();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && saveTimer) {
+        clearTimeout(saveTimer);
+        saveNow();
+      }
+    });
+    window.addEventListener('beforeunload', () => {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveNow();
+      }
+    });
+
+    /* =========================================================================
+       FORM & PHOTO HANDLING (iOS Camera + HEIC/HEIF -> Compressed JPEG)
+       ========================================================================= */
+    function syncFormUI() {
+      document.getElementById('siteInput').value = current.siteName || '';
+      document.getElementById('unitTypeInput').value = current.unitType || '';
+      document.getElementById('unitNoInput').value = current.unitNo || '';
+      document.getElementById('dateInput').value = current.inspectionDate || todayDate();
+      document.getElementById('inspectorInput').value = (current.inspectorName || '').trim() || DEFAULT_TECHNICIAN;
+      document.getElementById('partsRequiredInput').value = current.partsRequiredText || '';
+      updatePresetChips();
+      updateUnitNoChips();
+      renderNameplate();
+      renderParamHistoryPhotos();
+      renderSnags();
+    }
+
+    function setField(key, val) {
+      current[key] = val;
+      if (key === 'unitType') updatePresetChips();
+      if (key === 'unitNo') updateUnitNoChips();
+      queueSave();
+    }
+
+    function selectPreset(val) {
+      current.unitType = val;
+      document.getElementById('unitTypeInput').value = val;
+      updatePresetChips();
+      saveNow();
+    }
+
+    function updatePresetChips() {
+      const cur = (current.unitType || '').trim().toLowerCase();
+      document.querySelectorAll('#presetChips .chip').forEach((c) => {
+        c.classList.toggle('active', c.textContent.trim().toLowerCase() === cur);
+      });
+    }
+
+    function selectUnitNo(val) {
+      current.unitNo = val;
+      document.getElementById('unitNoInput').value = val;
+      updateUnitNoChips();
+      saveNow();
+    }
+
+    function updateUnitNoChips() {
+      const cur = (current.unitNo || '').trim().toLowerCase();
+      document.querySelectorAll('#unitNoChips .chip').forEach((c) => {
+        c.classList.toggle('active', c.textContent.trim().toLowerCase() === cur);
+      });
+    }
+
+    function renderToJpeg(source, sw, sh, maxW = 900, quality = 0.72) {
+      let w = sw || 900;
+      let h = sh || 900;
+      if (w > maxW || h > maxW) {
+        if (w >= h) { h = Math.round((h * maxW) / w); w = maxW; }
+        else { w = Math.round((w * maxW) / h); h = maxW; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, w);
+      canvas.height = Math.max(1, h);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    async function fileToCompressedJpeg(file) {
+      if (!file || file.size === 0) {
+        throw new Error('Photo could not be read — try taking a new picture');
+      }
+      if (typeof window.createImageBitmap === 'function') {
+        try {
+          const bmp = await window.createImageBitmap(file);
+          const out = renderToJpeg(bmp, bmp.width, bmp.height);
+          if (bmp.close) bmp.close();
+          return out;
+        } catch (e) {}
+      }
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const out = renderToJpeg(img, img.naturalWidth, img.naturalHeight);
+            URL.revokeObjectURL(url);
+            resolve(out);
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Unsupported photo format'));
+        };
+        img.src = url;
+      });
+    }
+
+    async function onNameplateSelected(e) {
+      const inp = e.target;
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      try {
+        toast('Processing nameplate...');
+        current.nameplateImage = await fileToCompressedJpeg(file);
+        renderNameplate();
+        await saveNow();
+        toast('Nameplate saved');
+      } catch (err) {
+        toast(err.message || 'Could not load photo');
+      } finally {
+        inp.value = '';
+      }
+    }
+
+    function renderNameplate() {
+      const empty = document.getElementById('npEmpty');
+      const filled = document.getElementById('npFilled');
+      const img = document.getElementById('npImg');
+      if (current.nameplateImage) {
+        img.src = current.nameplateImage;
+        empty.classList.add('hidden');
+        filled.classList.remove('hidden');
+      } else {
+        img.src = '';
+        filled.classList.add('hidden');
+        empty.classList.remove('hidden');
+      }
+    }
+
+    async function clearNameplate() {
+      current.nameplateImage = '';
+      renderNameplate();
+      await saveNow();
+      toast('Nameplate removed');
+    }
+
+    function renderParamHistoryPhotos() {
+      const photos = current.parameterHistoryPhotos || [];
+      const grid = document.getElementById('paramHistoryGrid');
+      if (!grid) return;
+      if (!photos.length) {
+        grid.innerHTML = '';
+        grid.classList.add('hidden');
+        return;
+      }
+      grid.classList.remove('hidden');
+      grid.innerHTML = photos.map((p, idx) => `
+        <div class="thumb">
+          <img src="${p}" alt="Parameter / Alarm History ${idx + 1}">
+          <button type="button" class="thumb-del" onclick="removeParamHistoryPhoto(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function onParamHistoryPhotos(e) {
+      const inp = e.target;
+      const files = Array.from(inp.files || []);
+      if (!files.length) return;
+      if (!Array.isArray(current.parameterHistoryPhotos)) {
+        current.parameterHistoryPhotos = [];
+      }
+      toast(`Adding ${files.length} photo${files.length > 1 ? 's' : ''}...`);
+      let ok = 0;
+      for (const f of files) {
+        try {
+          const jpg = await fileToCompressedJpeg(f);
+          current.parameterHistoryPhotos.push(jpg);
+          ok++;
+        } catch (err) {}
+      }
+      inp.value = '';
+      if (ok > 0) {
+        renderParamHistoryPhotos();
+        await saveNow();
+        toast(`Saved ${ok} parameter/alarm photo${ok > 1 ? 's' : ''}`);
+      } else {
+        toast('Could not process selected photo');
+      }
+    }
+
+    async function removeParamHistoryPhoto(idx) {
+      if (!Array.isArray(current.parameterHistoryPhotos)) return;
+      current.parameterHistoryPhotos.splice(idx, 1);
+      renderParamHistoryPhotos();
+      await saveNow();
+      toast('Photo deleted');
+    }
+
+    /* =========================================================================
+       OBSERVATION ITEMS
+       ========================================================================= */
+    function renderSnags() {
+      const list = current.snags || [];
+      document.getElementById('snagCountLabel').textContent = `${list.length} ${list.length === 1 ? 'Item' : 'Items'}`;
+      const wrap = document.getElementById('snagContainer');
+
+      wrap.innerHTML = list.map((snag, idx) => {
+        const photosHtml = (snag.photos || []).map((p, pIdx) => `
+          <div class="thumb">
+            <img src="${p}" alt="Observation ${idx + 1}">
+            <button type="button" class="thumb-del" onclick="removePhoto(${idx}, ${pIdx})">✕</button>
+          </div>
+        `).join('');
+
+        return `
+          <div class="snag-card">
+            <div class="snag-head">
+              <span class="snag-tag">OBSERVATION #${idx + 1}</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="icon-btn" onclick="shiftSnag(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="icon-btn" onclick="shiftSnag(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="icon-btn danger" onclick="removeSnag(${idx})">🗑</button>
+              </div>
+            </div>
+            <div class="snag-body">
+              <textarea class="textarea" placeholder="Describe observation or required rectification..." oninput="setSnagText(${idx}, this.value)">${esc(snag.description || '')}</textarea>
+              ${snag.photos && snag.photos.length ? `<div class="photo-grid">${photosHtml}</div>` : ''}
+              <input id="sFile_${idx}" type="file" accept="image/*" multiple class="hidden" onchange="onSnagPhotos(${idx}, event)">
+              <button type="button" class="add-photo-btn" onclick="document.getElementById('sFile_${idx}').click()">
+                + Add Observation Photos (Camera / Gallery)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addSnag() {
+      current.snags.push({
+        id: 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        description: '',
+        photos: []
+      });
+      renderSnags();
+      await saveNow();
+      toast(`Added Observation #${current.snags.length}`);
+    }
+
+    function setSnagText(idx, val) {
+      if (current.snags[idx]) {
+        current.snags[idx].description = val;
+        queueSave();
+      }
+    }
+
+    async function onSnagPhotos(idx, e) {
+      const inp = e.target;
+      const files = Array.from(inp.files || []);
+      if (!files.length || !current.snags[idx]) return;
+      toast(`Adding ${files.length} photo${files.length > 1 ? 's' : ''}...`);
+      let ok = 0;
+      for (const f of files) {
+        try {
+          const jpg = await fileToCompressedJpeg(f);
+          current.snags[idx].photos.push(jpg);
+          ok++;
+        } catch (err) {}
+      }
+      inp.value = '';
+      if (ok > 0) {
+        renderSnags();
+        await saveNow();
+        toast(`Saved ${ok} photo${ok > 1 ? 's' : ''}`);
+      } else {
+        toast('Could not process selected photo');
+      }
+    }
+
+    async function removePhoto(sIdx, pIdx) {
+      current.snags[sIdx].photos.splice(pIdx, 1);
+      renderSnags();
+      await saveNow();
+      toast('Photo deleted');
+    }
+
+    async function shiftSnag(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= current.snags.length) return;
+      const arr = current.snags;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderSnags();
+      await saveNow();
+    }
+
+    async function removeSnag(idx) {
+      if (current.snags.length <= 1) {
+        current.snags[0] = { id: 's_' + Date.now().toString(36), description: '', photos: [] };
+      } else {
+        current.snags.splice(idx, 1);
+      }
+      renderSnags();
+      await saveNow();
+      toast('Observation removed');
+    }
+
+    /* =========================================================================
+       SAVED REPORTS & MODALS
+       ========================================================================= */
+    function openSavedModal() {
+      const box = document.getElementById('savedList');
+      if (!reports.length) {
+        box.innerHTML = `<div style="text-align:center;padding:20px;color:#6b7280;">No saved reports yet.</div>`;
+      } else {
+        box.innerHTML = reports.map((r) => {
+          const active = r.id === current.id;
+          const unitLbl = formatUnitLabel(r);
+          const title = [r.siteName, unitLbl].filter(Boolean).join(' — ') || 'Untitled Report';
+          const meta = `${formatDateDDMMYYYY(r.inspectionDate)} • ${(r.snags || []).length} observation(s)`;
+          return `
+            <div class="saved-row ${active ? 'active' : ''}">
+              <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(title)}</div>
+                <div style="font-size:12px;color:#4b5563;">${esc(meta)}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                ${!active ? `<button type="button" class="mini-btn" style="background:#2563eb;color:#fff;" onclick="loadReport('${r.id}')">Open</button>` : ''}
+                <button type="button" class="mini-btn" style="background:#ffe4e6;color:#be123c;" onclick="deleteReport('${r.id}')">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('savedModal').classList.remove('hidden');
+    }
+
+    function closeSavedModal() {
+      document.getElementById('savedModal').classList.add('hidden');
+    }
+
+    async function loadReport(id) {
+      const found = reports.find((r) => r.id === id);
+      if (!found) return;
+      current = JSON.parse(JSON.stringify(found));
+      if (!(current.inspectorName || '').trim()) {
+        current.inspectorName = DEFAULT_TECHNICIAN;
+      }
+      await saveNow();
+      syncFormUI();
+      closeSavedModal();
+      toast('Loaded report');
+    }
+
+    async function deleteReport(id) {
+      reports = reports.filter((r) => r.id !== id);
+      await removeDb(id);
+      if (current.id === id) {
+        current = reports.length ? JSON.parse(JSON.stringify(reports[0])) : blankReport();
+        syncFormUI();
+      }
+      await saveNow();
+      openSavedModal();
+      toast('Deleted report');
+    }
+
+    async function startNewReport() {
+      await saveNow();
+      current = blankReport();
+      syncFormUI();
+      await saveNow();
+      toast('New inspection started');
+    }
+
+    async function exportBackupFile() {
+      await saveNow();
+      try {
+        const json = JSON.stringify({ exportedAt: Date.now(), reports }, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const fname = `FieldOps_Inspection_Backup_${formatDateDDMMYYYY(todayDate())}.json`;
+        const file = new File([blob], fname, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: fname });
+          toast('Backup exported');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        toast(`Saved ${fname}`);
+      } catch (e) {}
+    }
+
+    async function importBackupFile(e) {
+      const inp = e.target;
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const incoming = Array.isArray(parsed) ? parsed : (parsed.reports || []);
+        if (!incoming.length) {
+          toast('No reports found in backup file');
+          return;
+        }
+        for (const r of incoming) {
+          if (!r || !r.id) continue;
+          const idx = reports.findIndex((x) => x.id === r.id);
+          if (idx >= 0) reports[idx] = r;
+          else reports.push(r);
+          if (db) await writeDb(r);
+        }
+        reports.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        current = JSON.parse(JSON.stringify(reports[0]));
+        await saveNow();
+        syncFormUI();
+        openSavedModal();
+        toast(`Restored ${incoming.length} report(s)`);
+      } catch (err) {
+        toast('Could not read backup file');
+      } finally {
+        inp.value = '';
+      }
+    }
+
+    /* =========================================================================
+       PDF GENERATOR & IPHONE SHARE / GOOGLE DRIVE UPLOAD
+       ========================================================================= */
+    function formatUnitLabel(report) {
+      const uType = (report.unitType || '').trim();
+      const uNo = (report.unitNo || '').trim();
+      if (uType && uNo) {
+        if (uNo.toLowerCase().startsWith(uType.toLowerCase())) return uNo;
+        return `${uType} ${uNo}`;
+      }
+      return uType || uNo || '';
+    }
+
+    function getPdfFileName() {
+      const s = (current.siteName || '').trim().replace(/[\\/:*?"<>|]/g, '');
+      const u = formatUnitLabel(current).replace(/[\\/:*?"<>|]/g, '');
+      const d = formatDateDDMMYYYY(current.inspectionDate).replace(/[\\/:*?"<>|]/g, '');
+      const parts = [s, u, 'Inspection Report'].filter(Boolean);
+      const base = parts.join(' - ');
+      return d && d !== '—' ? `${base} (${d}).pdf` : `${base}.pdf`;
+    }
+
+    function openPreview() {
+      const site = (current.siteName || '').trim();
+      const unitNo = (current.unitNo || '').trim();
+      const unitLabel = formatUnitLabel(current);
+      const technicianName = (current.inspectorName || '').trim() || DEFAULT_TECHNICIAN;
+      document.getElementById('previewFileName').textContent = getPdfFileName();
+      document.getElementById('pvHeadline').textContent = [site || 'Equipment Inspection', unitLabel].filter(Boolean).join(' — ');
+      document.getElementById('pvDate').textContent = formatDateDDMMYYYY(current.inspectionDate);
+      document.getElementById('pvSite').textContent = site || '—';
+      document.getElementById('pvType').textContent = (current.unitType || '').trim() || '—';
+      document.getElementById('pvUnitNo').textContent = unitLabel || unitNo || '—';
+      document.getElementById('pvInspector').textContent = technicianName;
+      document.getElementById('pvTotal').textContent = String((current.snags || []).length);
+
+      const npBox = document.getElementById('pvNpBox');
+      npBox.innerHTML = current.nameplateImage
+        ? `<img src="${current.nameplateImage}" alt="Nameplate">`
+        : `<span style="font-size:12px;color:#9ca3af;">No nameplate attached</span>`;
+
+      const scopeEl = document.getElementById('pvScope');
+      const scopeItems = (current.snags || []).map((s, i) => {
+        const desc = (s.description || '').trim();
+        return `<div style="padding:4px 0;border-bottom:1px dashed #e2e8f0;"><strong>${i + 1}.</strong> ${esc(desc || '(No description entered)')}</div>`;
+      });
+      scopeEl.innerHTML = scopeItems.length
+        ? scopeItems.join('')
+        : `<span style="color:#6b7280;">No scope items recorded.</span>`;
+
+      const snagSections = (current.snags || []).map((s, i) => {
+        const desc = (s.description || '').trim();
+        const photos = s.photos || [];
+        if (!desc && !photos.length) return '';
+        const photosHtml = photos.length
+          ? `<div class="pdf-photos">
+              ${photos.map((p) => `<div class="pdf-photo-cell"><img src="${p}" alt="Observation ${i + 1}"></div>`).join('')}
+            </div>`
+          : '';
+        return `
+          <div class="pdf-snag">
+            <div style="text-align:left;font-size:13.5px;font-weight:700;color:#090d16;margin-bottom:${photos.length ? '8px' : '0'};">
+              ${i + 1}. ${esc(desc || `Observation #${i + 1}`)}
+            </div>
+            ${photosHtml}
+          </div>
+        `;
+      }).filter(Boolean);
+
+      const snagsEl = document.getElementById('pvSnags');
+      snagsEl.innerHTML = snagSections.length
+        ? snagSections.join('')
+        : `<div style="color:#6b7280;font-size:13px;">No observations recorded yet.</div>`;
+
+      // Parameter & Alarm History Pictures
+      const paramSection = document.getElementById('pvParamHistorySection');
+      const paramGrid = document.getElementById('pvParamHistoryPhotos');
+      const paramPhotos = current.parameterHistoryPhotos || [];
+      if (paramPhotos.length > 0) {
+        paramGrid.innerHTML = paramPhotos.map((p, idx) => `<div class="pdf-photo-cell"><img src="${p}" alt="Parameter & Alarm History ${idx + 1}"></div>`).join('');
+        paramSection.classList.remove('hidden');
+      } else {
+        paramGrid.innerHTML = '';
+        paramSection.classList.add('hidden');
+      }
+
+      // Parts Required for Repair (Free-text section)
+      const partsSection = document.getElementById('pvPartsSection');
+      const partsTextEl = document.getElementById('pvPartsText');
+      const rawPartsText = (current.partsRequiredText || '').trim();
+
+      if (rawPartsText.length > 0) {
+        partsTextEl.textContent = rawPartsText;
+        partsSection.classList.remove('hidden');
+      } else {
+        partsTextEl.textContent = '';
+        partsSection.classList.add('hidden');
+      }
+
+      document.getElementById('previewModal').classList.remove('hidden');
+    }
+
+    function closePreview() {
+      document.getElementById('previewModal').classList.add('hidden');
+    }
+
+    function b64ToBytes(dataUrl) {
+      const raw = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+      const arr = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+      return arr;
+    }
+
+    function jpegSize(bytes) {
+      let i = 2;
+      while (i + 9 < bytes.length) {
+        if (bytes[i] !== 0xff) { i++; continue; }
+        const m = bytes[i + 1];
+        if (m === 0xc0 || m === 0xc1 || m === 0xc2) {
+          return { h: (bytes[i + 5] << 8) | bytes[i + 6], w: (bytes[i + 7] << 8) | bytes[i + 8] };
+        }
+        const len = (bytes[i + 2] << 8) | bytes[i + 3];
+        if (len < 2) break;
+        i += 2 + len;
+      }
+      return { w: 800, h: 600 };
+    }
+
+    function cleanPdfStr(s) {
+      return String(s || '')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    }
+
+    function wrapLines(text, maxChars) {
+      const out = [];
+      for (const raw of String(text || '').split(/\r?\n/)) {
+        const t = raw.trim();
+        if (!t) continue;
+        let line = '';
+        for (const w of t.split(/\s+/)) {
+          if (!line) line = w;
+          else if (line.length + 1 + w.length <= maxChars) line += ' ' + w;
+          else { out.push(line); line = w; }
+        }
+        if (line) out.push(line);
+      }
+      return out;
+    }
+
+    function createPdfBlob(report) {
+      const PW = 595.28, PH = 841.89, MX = 30, MT = 28, MB = 36, CW = PW - MX * 2;
+      const enc = new TextEncoder();
+      const objs = [];
+      const addObj = (parts) => { objs.push(parts); return objs.length; };
+
+      const catId = addObj(null);
+      const pagesId = addObj(null);
+      const f1 = addObj([enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')]);
+      const f2 = addObj([enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>')]);
+
+      const imgs = [];
+      const regImg = (url) => {
+        if (!url || !url.startsWith('data:image/jpeg')) return null;
+        try {
+          const bytes = b64ToBytes(url);
+          const dim = jpegSize(bytes);
+          const name = `/Im${imgs.length + 1}`;
+          const id = addObj([
+            enc.encode(`<< /Type /XObject /Subtype /Image /Width ${dim.w} /Height ${dim.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`),
+            bytes,
+            enc.encode('\nendstream')
+          ]);
+          const item = { name, id, w: dim.w, h: dim.h };
+          imgs.push(item);
+          return item;
+        } catch (e) { return null; }
+      };
+
+      const pages = [];
+      let cmds = [];
+      let y = MT;
+      const py = (top) => (PH - top).toFixed(2);
+      const DARK = [0.04, 0.05, 0.09], MUTED = [0.35, 0.4, 0.48], BLUE = [0.15, 0.39, 0.92], BG = [0.97, 0.98, 0.99], WHITE = [1, 1, 1], BDR = [0.8, 0.84, 0.88];
+      const site = (report.siteName || '').trim();
+      const unitLabel = formatUnitLabel(report);
+      const technicianName = (report.inspectorName || '').trim() || DEFAULT_TECHNICIAN;
+      const head = [site || 'Equipment Inspection', unitLabel].filter(Boolean).join(' - ');
+
+      const rect = (x, top, w, h, fill, stroke, lw = 0.8) => {
+        cmds.push('q');
+        if (fill) cmds.push(`${fill[0]} ${fill[1]} ${fill[2]} rg`);
+        if (stroke) { cmds.push(`${stroke[0]} ${stroke[1]} ${stroke[2]} RG`); cmds.push(`${lw} w`); }
+        cmds.push(`${x.toFixed(2)} ${(PH - top - h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill && stroke ? 'B' : fill ? 'f' : 'S'}`);
+        cmds.push('Q');
+      };
+
+      const line = (x1, y1, x2, y2, stroke, lw = 1) => {
+        cmds.push(`q ${stroke[0]} ${stroke[1]} ${stroke[2]} RG ${lw} w ${x1.toFixed(2)} ${py(y1)} m ${x2.toFixed(2)} ${py(y2)} l S Q`);
+      };
+
+      const txt = (str, x, baseY, sz, bold, rgb) => {
+        const c = cleanPdfStr(str);
+        if (!c) return;
+        cmds.push(`BT ${bold ? '/F2' : '/F1'} ${sz} Tf ${rgb[0]} ${rgb[1]} ${rgb[2]} rg ${x.toFixed(2)} ${py(baseY)} Td (${c}) Tj ET`);
+      };
+
+      const imgCoverBox = (im, bx, by, bw, bh) => {
+        if (!im) return;
+        const sc = Math.min(bw / im.w, bh / im.h);
+        const dw = im.w * sc, dh = im.h * sc;
+        const dx = bx + (bw - dw) / 2, dy = by + (bh - dh) / 2;
+        cmds.push(`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${dx.toFixed(2)} ${(PH - dy - dh).toFixed(2)} cm ${im.name} Do Q`);
+      };
+
+      const drawFooterPageNum = () => {
+        txt('__PAGE_NUM__', PW - MX - 78, PH - 16, 10, false, DARK);
+      };
+
+      const drawTopReportHeader = () => {
+        y = MT;
+        txt('EQUIPMENT INSPECTION REPORT', MX, y + 10, 8.5, true, BLUE);
+        y += 26;
+        txt(head, MX, y, 16, true, DARK);
+        txt(`Date: ${formatDateDDMMYYYY(report.inspectionDate)}`, PW - MX - 98, y - 2, 9.5, false, MUTED);
+        y += 10;
+        line(MX, y, PW - MX, y, DARK, 2);
+        y += 14;
+      };
+
+      const newPage = (withUnitHeader = true) => {
+        drawFooterPageNum();
+        if (cmds.length) pages.push(cmds.join('\n'));
+        cmds = [];
+        if (withUnitHeader) {
+          drawTopReportHeader();
+        } else {
+          y = MT;
+        }
+      };
+
+      const need = (h) => { if (y + h > PH - MB) newPage(true); };
+
+      // =========================================================================
+      // PAGE 1: HEADER + EQUIPMENT DETAILS + NAMEPLATE + SCOPE OF WORK
+      // =========================================================================
+      drawTopReportHeader();
+
+      const metaH = 136;
+      rect(MX, y, CW, metaH, BG, BDR, 0.9);
+      const leftW = CW * 0.57;
+      const rightX = MX + leftW + 12;
+      const rightW = CW - leftW - 24;
+
+      const metaRows = [
+        ['SITE NAME:', site || '-'],
+        ['UNIT TYPE:', (report.unitType || '').trim() || '-'],
+        ['UNIT:', unitLabel || '-'],
+        ['TECHNICIAN:', technicianName],
+        ['OBSERVATIONS:', String((report.snags || []).length)]
+      ];
+
+      let ry = y + 21;
+      metaRows.forEach(([lbl, val], idx) => {
+        txt(lbl, MX + 12, ry, 8.5, true, MUTED);
+        txt(val, MX + 102, ry, 10, true, idx === 4 ? BLUE : DARK);
+        if (idx < metaRows.length - 1) line(MX + 12, ry + 7, MX + leftW - 6, ry + 7, BDR, 0.5);
+        ry += 24;
+      });
+
+      line(MX + leftW, y + 10, MX + leftW, y + metaH - 10, BDR, 0.7);
+      txt('UNIT NAMEPLATE', rightX, y + 18, 8.5, true, MUTED);
+
+      const npBoxY = y + 25;
+      const npBoxH = metaH - 35;
+      rect(rightX, npBoxY, rightW, npBoxH, WHITE, BDR, 0.8);
+
+      const npImg = regImg(report.nameplateImage);
+      if (npImg) {
+        imgCoverBox(npImg, rightX, npBoxY, rightW, npBoxH);
+      } else {
+        txt('No nameplate attached', rightX + 34, npBoxY + npBoxH / 2 + 3, 8.5, false, MUTED);
+      }
+
+      y += metaH + 18;
+
+      // SCOPE OF WORK (NUMBERED LIST ON PAGE 1)
+      txt('SCOPE OF WORK', MX, y, 10, true, DARK);
+      y += 6;
+      line(MX, y, PW - MX, y, BDR, 1.2);
+      y += 14;
+
+      const snagList = report.snags || [];
+      if (!snagList.length) {
+        txt('No scope items recorded.', MX + 4, y + 8, 9.5, false, MUTED);
+        y += 16;
+      } else {
+        snagList.forEach((snag, idx) => {
+          const rawDesc = (snag.description || '').trim() || '(No description entered)';
+          const scopeLines = wrapLines(`${idx + 1}. ${rawDesc}`, 88);
+          scopeLines.forEach((sLine, lIdx) => {
+            need(16);
+            txt(sLine, lIdx === 0 ? MX + 4 : MX + 18, y + 9, 10, lIdx === 0, DARK);
+            y += 15;
+          });
+          y += 4;
+        });
+      }
+
+      // =========================================================================
+      // PAGE 2+: LEFT-ALIGNED OBSERVATION TEXT ABOVE 2-COLUMN PHOTO GRID
+      // =========================================================================
+      const activeSnags = snagList.filter((s) => (s.description || '').trim() || (s.photos && s.photos.length));
+      if (activeSnags.length > 0) {
+        newPage(true);
+        const colGap = 10;
+        const cellW = (CW - colGap) / 2;
+        const cellImgH = 195;
+
+        snagList.forEach((snag, idx) => {
+          const desc = (snag.description || '').trim();
+          const photoImgs = (snag.photos || []).map((pUrl) => regImg(pUrl)).filter(Boolean);
+          if (!desc && !photoImgs.length) return;
+
+          const titleLines = wrapLines(`${idx + 1}. ${desc || `Observation #${idx + 1}`}`, 86);
+          const minBlockH = titleLines.length * 14 + 8 + (photoImgs.length ? cellImgH + 10 : 6);
+          need(minBlockH);
+
+          titleLines.forEach((tLine, lIdx) => {
+            need(16);
+            txt(tLine, lIdx === 0 ? MX : MX + 14, y + 10, 10.5, true, DARK);
+            y += 14;
+          });
+          y += 4;
+
+          for (let i = 0; i < photoImgs.length; i += 2) {
+            need(cellImgH + 10);
+            const leftIm = photoImgs[i];
+            const rightIm = photoImgs[i + 1];
+
+            rect(MX, y, cellW, cellImgH, WHITE, DARK, 0.7);
+            imgCoverBox(leftIm, MX + 1, y + 1, cellW - 2, cellImgH - 2);
+
+            if (rightIm) {
+              const rx = MX + cellW + colGap;
+              rect(rx, y, cellW, cellImgH, WHITE, DARK, 0.7);
+              imgCoverBox(rightIm, rx + 1, y + 1, cellW - 2, cellImgH - 2);
+            }
+            y += cellImgH + 8;
+          }
+
+          y += 10;
+        });
+      }
+
+      // =========================================================================
+      // PARAMETER & ALARM HISTORY PICTURES (2-COLUMN PHOTO GRID)
+      // =========================================================================
+      const paramHistoryImgs = (report.parameterHistoryPhotos || []).map((pUrl) => regImg(pUrl)).filter(Boolean);
+      if (paramHistoryImgs.length > 0) {
+        const colGap = 10;
+        const cellW = (CW - colGap) / 2;
+        const cellImgH = 195;
+        need(36 + cellImgH);
+        y += 6;
+        txt('PARAMETER & ALARM HISTORY', MX, y, 10, true, DARK);
+        y += 6;
+        line(MX, y, PW - MX, y, BDR, 1.2);
+        y += 14;
+
+        for (let i = 0; i < paramHistoryImgs.length; i += 2) {
+          need(cellImgH + 10);
+          const leftIm = paramHistoryImgs[i];
+          const rightIm = paramHistoryImgs[i + 1];
+
+          rect(MX, y, cellW, cellImgH, WHITE, DARK, 0.7);
+          imgCoverBox(leftIm, MX + 1, y + 1, cellW - 2, cellImgH - 2);
+
+          if (rightIm) {
+            const rx = MX + cellW + colGap;
+            rect(rx, y, cellW, cellImgH, WHITE, DARK, 0.7);
+            imgCoverBox(rightIm, rx + 1, y + 1, cellW - 2, cellImgH - 2);
+          }
+          y += cellImgH + 8;
+        }
+        y += 8;
+      }
+
+      // =========================================================================
+      // PARTS REQUIRED FOR REPAIR (HEADER + FREE TEXT BELOW)
+      // =========================================================================
+      const partsText = (report.partsRequiredText || '').trim();
+      if (partsText.length > 0) {
+        need(48);
+        y += 6;
+        txt('PARTS REQUIRED FOR REPAIR', MX, y, 10, true, DARK);
+        y += 6;
+        line(MX, y, PW - MX, y, BDR, 1.2);
+        y += 14;
+
+        const partLines = wrapLines(partsText, 88);
+        partLines.forEach((pl) => {
+          need(16);
+          txt(pl, MX + 4, y + 9, 10, false, DARK);
+          y += 15;
+        });
+        y += 8;
+      }
+
+      // =========================================================================
+      // LAST PAGE CONTACT NOTE (ALWAYS PINNED AT BOTTOM OF LAST PAGE)
+      // =========================================================================
+      const contactLines = wrapLines(
+        'If you have any questions or require further clarification regarding this report, please feel free to contact Mohd Akram at +971 58 847 7188.',
+        90
+      );
+      const contactBoxH = contactLines.length * 14 + 16;
+      const bottomBoxY = PH - MB - contactBoxH - 4;
+      if (y + 12 > bottomBoxY) {
+        newPage(true);
+      }
+      rect(MX, bottomBoxY, CW, contactBoxH, BG, BDR, 0.8);
+      let cy = bottomBoxY + 14;
+      contactLines.forEach((cl) => {
+        txt(cl, MX + 12, cy, 9.5, false, DARK);
+        cy += 14;
+      });
+
+      drawFooterPageNum();
+      if (cmds.length) pages.push(cmds.join('\n'));
+      const totalPages = pages.length;
+      const finalizedPages = pages.map((st, pIdx) =>
+        st.replace('__PAGE_NUM__', `Page ${pIdx + 1} of ${totalPages}`)
+      );
+      const xobj = imgs.map((im) => `${im.name} ${im.id} 0 R`).join(' ');
+      const res = `<< /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> ${xobj ? `/XObject << ${xobj} >>` : ''} >>`;
+      const pIds = finalizedPages.map((st) => {
+        const b = enc.encode(st);
+        const cid = addObj([enc.encode(`<< /Length ${b.length} >>\nstream\n`), b, enc.encode('\nendstream')]);
+        return addObj([enc.encode(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources ${res} /Contents ${cid} 0 R >>`)]);
+      });
+
+      objs[pagesId - 1] = [enc.encode(`<< /Type /Pages /Kids [ ${pIds.map((i) => `${i} 0 R`).join(' ')} ] /Count ${pIds.length} >>`)];
+      objs[catId - 1] = [enc.encode(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`)];
+
+      const out = [];
+      let off = 0;
+      const offs = [0];
+      const push = (u) => { out.push(u); off += u.length; };
+      push(enc.encode('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));
+      objs.forEach((parts, i) => {
+        offs.push(off);
+        push(enc.encode(`${i + 1} 0 obj\n`));
+        parts.forEach(push);
+        push(enc.encode('\nendobj\n'));
+      });
+      const xrefOff = off;
+      let xref = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i <= objs.length; i++) xref += `${String(offs[i]).padStart(10, '0')} 00000 n \n`;
+      xref += `trailer\n<< /Size ${objs.length + 1} /Root ${catId} 0 R >>\nstartxref\n${xrefOff}\n%%EOF`;
+      push(enc.encode(xref));
+      return new Blob(out, { type: 'application/pdf' });
+    }
+
+    async function sharePdfToDriveOrFiles() {
+      await saveNow();
+      const filename = getPdfFileName();
+      try {
+        toast('Preparing PDF...');
+        await new Promise((r) => setTimeout(r, 30));
+        const blob = createPdfBlob(current);
+        const file = new File([blob], filename, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: filename.replace(/\.pdf$/i, '')
+          });
+          toast('Saved / Shared PDF');
+          return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        toast(`Saved ${filename}`);
+      } catch (err) {
+        if (!err || err.name !== 'AbortError') {
+          toast('Could not share PDF');
+        }
+      }
+    }
+
+    async function downloadAppHtml() {
+      try {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const file = new File([blob], 'FieldOps_Inspector.html', { type: 'text/html' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'FieldOps Inspector App' });
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'FieldOps_Inspector.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        toast('Saved FieldOps_Inspector.html');
+      } catch (e) {}
+    }
+
+    let tTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(tTimer);
+      tTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
+```
+
+I've updated `snagpro_app.html` so the contact note is always anchored right at the bottom of the last page (directly above `Page X of Y`) in both the PDF preview and the exported PDF.
